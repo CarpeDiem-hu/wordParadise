@@ -6,6 +6,7 @@ import { useWordStore } from '../stores/words'
 import { useProgressStore } from '../stores/progress'
 import { GRADE_LABELS, ALL_GRADES } from '../data/textbook'
 import { exportToFile, importFromFile } from '../utils/storage'
+import { showConfirm } from '../utils/confirm'
 import { isSpeechSupported, speak, stopSpeak, getVoices, subscribeVoices } from '../utils/speech'
 
 const settings = useSettingsStore()
@@ -73,14 +74,14 @@ async function onImport(e) {
   e.target.value = ''
 }
 
-function resetWords() {
-  if (!confirm('确定恢复为内置课本词库吗？你添加的课外单词和批量导入的单词将被删除。')) return
+async function resetWords() {
+  if (!await showConfirm('确定恢复为内置课本词库吗？你添加的课外单词和批量导入的单词将被删除。', { title: '恢复课本词库', danger: true, confirmText: '恢复' })) return
   wordStore.resetToTextbook()
   notify('词库已恢复为课本单词')
 }
 
-function resetProgress() {
-  if (!confirm('确定清空所有学习记录吗？掌握状态、积分和徽章都会归零，此操作不可撤销。')) return
+async function resetProgress() {
+  if (!await showConfirm('确定清空所有学习记录吗？掌握状态、积分和徽章都会归零，此操作不可撤销。', { title: '清空学习记录', danger: true, confirmText: '清空' })) return
   progress.resetProgress()
   notify('学习记录已清空')
 }

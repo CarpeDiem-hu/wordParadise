@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import AppIcon from './components/AppIcon.vue'
+import ConfirmDialog from './components/ConfirmDialog.vue'
 import { useProgressStore } from './stores/progress'
 import { useWordStore } from './stores/words'
 import { useSettingsStore } from './stores/settings'
@@ -107,6 +108,9 @@ const goalPercent = computed(() => {
         </router-view>
       </main>
     </div>
+
+    <!-- 全局确认弹窗 -->
+    <ConfirmDialog />
 
     <!-- 底部导航（移动端） -->
     <nav class="bottom-nav">

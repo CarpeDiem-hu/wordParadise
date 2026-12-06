@@ -6,6 +6,7 @@ import { useWordStore } from '../stores/words'
 import { useProgressStore } from '../stores/progress'
 import { GRADE_LABELS, ALL_GRADES } from '../data/textbook'
 import { speak } from '../utils/speech'
+import { showConfirm } from '../utils/confirm'
 import { useSettingsStore } from '../stores/settings'
 
 const wordStore = useWordStore()
@@ -89,16 +90,16 @@ function submitForm() {
   showEditor.value = false
 }
 
-function removeOne(w) {
-  if (!confirm(`确定删除单词「${w.word}」吗？`)) return
+async function removeOne(w) {
+  if (!await showConfirm(`确定删除单词「${w.word}」吗？此操作不可撤销。`, { title: '删除单词', danger: true, confirmText: '删除' })) return
   wordStore.removeWord(w.id)
   selected.value = selected.value.filter((id) => id !== w.id)
   notify('已删除')
 }
 
-function removeSelected() {
+async function removeSelected() {
   if (!selected.value.length) return
-  if (!confirm(`确定删除选中的 ${selected.value.length} 个单词吗？`)) return
+  if (!await showConfirm(`确定删除选中的 ${selected.value.length} 个单词吗？此操作不可撤销。`, { title: '批量删除', danger: true, confirmText: '删除' })) return
   wordStore.removeWords(selected.value)
   selected.value = []
   notify('批量删除完成')
@@ -310,8 +311,8 @@ function exportCsv() {
         <div><span class="chip chip-purple">{{ GRADE_LABELS[w.grade] || (w.grade + '年级') }}</span></div>
         <div><span class="chip" :class="statusClass[progress.statusOf(w.id)]">{{ statusLabel[progress.statusOf(w.id)] }}</span></div>
         <div class="cell-actions">
-          <button class="btn btn-icon btn-sm btn-ghost" @click="openEdit(w)" title="编辑"><AppIcon name="edit" :size="15" /></button>
-          <button class="btn btn-icon btn-sm btn-danger" @click="removeOne(w)" title="删除"><AppIcon name="trash" :size="15" /></button>
+          <button class="btn btn-icon btn-sm btn-ghost" @click="openEdit(w)" title="编辑"><AppIcon name="edit" :size="20" /></button>
+          <button class="btn btn-icon btn-sm btn-danger" @click="removeOne(w)" title="删除"><AppIcon name="trash" :size="20" /></button>
         </div>
       </div>
 
@@ -476,6 +477,10 @@ function exportCsv() {
 @media (max-width: 860px), (pointer: coarse) {
   .check-wrap { min-width: 36px; min-height: 36px; justify-content: center; }
   .cell-word .speak-btn { width: 36px; height: 36px; border-radius: 10px; }
+  /* 编辑/删除图标放大到易点、易辨认的尺寸 */
+  .cell-actions { gap: 8px; }
+  .cell-actions .btn.btn-icon { width: 44px; height: 44px; border-radius: 12px; }
+  .cell-actions svg { width: 20px; height: 20px; }
 }
 @supports (height: 100dvh) {
   .modal { max-height: calc(100dvh - 36px); }
