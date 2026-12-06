@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
@@ -29,6 +29,30 @@ const showKeyboard = computed(() => isMobile.value && active.value && !props.dis
 
 let pressTimer = null
 let scrollTimer = null
+let correctTimer = null
+
+// 键盘浮在页面上不占文档流，显示时临时撑高页面底部，否则输入框没有可滚动空间
+let spaceUsers = 0
+let savedBodyPad = ''
+function addScrollSpace(px) {
+  spaceUsers++
+  if (spaceUsers === 1) {
+    savedBodyPad = document.body.style.paddingBottom || ''
+    document.body.style.paddingBottom = `${px}px`
+  }
+}
+function removeScrollSpace() {
+  spaceUsers = Math.max(0, spaceUsers - 1)
+  if (spaceUsers === 0) document.body.style.paddingBottom = savedBodyPad
+}
+
+watch(showKeyboard, (show, was) => {
+  if (show) {
+    nextTick(() => addScrollSpace(Math.ceil(kbPanel.value?.getBoundingClientRect().height || 220) + 24))
+  } else if (was) {
+    removeScrollSpace()
+  }
+})
 
 function checkMobile() {
   isMobile.value = (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches) || window.innerWidth <= 860
@@ -41,15 +65,21 @@ onUnmounted(() => {
   window.removeEventListener('resize', checkMobile)
   clearTimeout(pressTimer)
   clearTimeout(scrollTimer)
+  clearTimeout(correctTimer)
+  removeScrollSpace()
 })
 
 // 等键盘滑入动画结束后再校正位置，避免测量到动画中的偏移
 function focus() {
+  const wasActive = active.value
   active.value = true
   dismissed.value = false
   if (document.activeElement !== inputEl.value) inputEl.value?.focus()
   clearTimeout(scrollTimer)
-  scrollTimer = setTimeout(ensureInputVisible, 240)
+  clearTimeout(correctTimer)
+  // 键盘与卡片入场动画（.22s / .35s）结束后再校正，避免测到动画中的坐标
+  scrollTimer = setTimeout(ensureInputVisible, wasActive ? 60 : 400)
+  correctTimer = setTimeout(ensureInputVisible, wasActive ? 260 : 620)
 }
 defineExpose({ focus })
 
@@ -188,6 +218,7 @@ function submit() {
 .kb-key {
   position: relative;
   flex: 1 1 0; min-width: 0; max-width: 44px; height: 40px;
+  display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1;
   border: 1px solid #e1e8f9; border-radius: 10px;
   background: #fff; color: var(--text); font-size: 16px; font-weight: 800;
   box-shadow: 0 2px 0 #d9e1f4, 0 4px 8px rgba(70, 95, 180, .07);
@@ -212,6 +243,7 @@ function submit() {
 
 .kb-submit {
   flex: 2.2 1 0; max-width: 140px; height: 40px; border: none; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1;
   background: linear-gradient(135deg, var(--primary), #8aa2ff); color: #fff;
   font-size: 14px; font-weight: 900; box-shadow: 0 4px 12px rgba(91, 124, 250, .3);
   transition: transform .08s ease;
