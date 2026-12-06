@@ -2,6 +2,7 @@
 import { computed, ref, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
+import WordKeyboard from '../components/WordKeyboard.vue'
 import { useWordStore } from '../stores/words'
 import { useProgressStore } from '../stores/progress'
 import { useSettingsStore } from '../stores/settings'
@@ -271,10 +272,11 @@ const resultAccuracy = computed(() => results.value.length ? Math.round(correctC
         </div>
 
         <div class="answer-area">
-          <input
-            ref="inputEl" v-model="answer" class="answer-input" :class="{ shake: feedback === 'wrong' }"
-            :disabled="!!feedback" placeholder="在这里输入单词…" @keyup.enter="feedback ? next() : confirmSubmit()"
-            autocomplete="off" autocapitalize="off" spellcheck="false"
+          <WordKeyboard
+            ref="inputEl" v-model="answer" input-class="answer-input"
+            :class="{ shake: feedback === 'wrong' }" :disabled="!!feedback"
+            placeholder="在这里输入单词…" @submit="confirmSubmit"
+            @keyup.enter="feedback ? next() : confirmSubmit()"
           />
           <button v-if="!feedback" class="btn btn-primary btn-lg" :disabled="!answer.trim()" @click="confirmSubmit">提交</button>
           <button v-else class="btn btn-primary btn-lg" @click="next">{{ index === queue.length - 1 ? '查看结果' : '下一个' }} <AppIcon name="chevron" :size="17" /></button>
@@ -369,9 +371,9 @@ const resultAccuracy = computed(() => results.value.length ? Math.round(correctC
 .hint-box strong { font-size: 18px; color: #c96a0e; }
 .hint-box span { font-size: 12px; }
 .answer-area { display: flex; gap: 10px; margin-top: 22px; }
-.answer-input { flex: 1; min-width: 0; border: 2px solid var(--border); border-radius: 14px; padding: 13px 16px; font-size: 20px; font-weight: 800; text-align: center; letter-spacing: 1px; outline: none; }
-.answer-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(91,124,250,.1); }
-.answer-input.shake { animation: shake .35s ease; border-color: var(--red); }
+:deep(.answer-input) { flex: 1; min-width: 0; border: 2px solid var(--border); border-radius: 14px; padding: 13px 16px; font-size: 20px; font-weight: 800; text-align: center; letter-spacing: 1px; outline: none; }
+:deep(.answer-input:focus) { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(91,124,250,.1); }
+:deep(.word-input-wrap.shake .answer-input) { animation: shake .35s ease; border-color: var(--red); }
 .feedback { margin-top: 20px; border-radius: 15px; padding: 16px; text-align: left; }
 .feedback.correct { background: var(--green-soft); }
 .feedback.wrong { background: var(--red-soft); }

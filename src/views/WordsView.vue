@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
+import WordKeyboard from '../components/WordKeyboard.vue'
 import { useWordStore } from '../stores/words'
 import { useProgressStore } from '../stores/progress'
 import { GRADE_LABELS, ALL_GRADES } from '../data/textbook'
@@ -337,7 +338,7 @@ function exportCsv() {
         </div>
         <div class="modal-body">
           <div class="form-grid">
-            <div class="field"><label>单词 *</label><input v-model="form.word" class="input" placeholder="例如 apple" /></div>
+            <div class="field"><label>单词 *</label><WordKeyboard v-model="form.word" input-class="input" placeholder="例如 apple" :show-submit="false" /></div>
             <div class="field"><label>音标</label><input v-model="form.phonetic" class="input" placeholder="/ˈæpl/" /></div>
             <div class="field full"><label>中文释义 *</label><input v-model="form.meaning" class="input" placeholder="苹果" /></div>
             <div class="field full"><label>英文例句</label><input v-model="form.example" class="input" placeholder="I have an apple." /></div>

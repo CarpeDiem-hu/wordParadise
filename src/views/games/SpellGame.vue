@@ -2,6 +2,7 @@
 import { computed, nextTick, onUnmounted, ref } from 'vue'
 import GameFrame from '../../components/GameFrame.vue'
 import AppIcon from '../../components/AppIcon.vue'
+import WordKeyboard from '../../components/WordKeyboard.vue'
 import { useWordStore } from '../../stores/words'
 import { useProgressStore } from '../../stores/progress'
 import { useSettingsStore } from '../../stores/settings'
@@ -141,10 +142,11 @@ const correctNum = computed(() => answers.value.filter(Boolean).length)
       <div v-if="hintOn && answered === null" class="hint-reveal anim-pop">首字母是 <b>{{ current.word[0] }}</b> · 共 {{ current.word.length }} 个字母</div>
 
       <div class="input-row">
-        <input
-          ref="inputEl" v-model="answer" class="spell-input" :class="{ shake: answered === false, ok: answered === true }"
-          :disabled="answered !== null" placeholder="输入英文单词" @keyup.enter="answered !== null ? next() : submit()"
-          autocomplete="off" autocapitalize="off" spellcheck="false"
+        <WordKeyboard
+          ref="inputEl" v-model="answer" input-class="spell-input" tone="purple"
+          :class="{ shake: answered === false, ok: answered === true }" :disabled="answered !== null"
+          placeholder="输入英文单词" submit-label="提交" @submit="submit"
+          @keyup.enter="answered !== null ? next() : submit()"
         />
         <button v-if="answered === null" class="btn btn-purple btn-lg" :disabled="!answer.trim()" @click="submit">提交</button>
         <button v-else class="btn btn-purple btn-lg" @click="next">{{ index === questions.length - 1 ? '查看结果' : '下一题' }} <AppIcon name="chevron" :size="15" /></button>
@@ -188,10 +190,10 @@ const correctNum = computed(() => answers.value.filter(Boolean).length)
 .hint-btn { border: none; background: #fff7e8; color: #d97a17; border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
 .hint-reveal { margin-top: 14px; font-size: 13px; color: #7c6898; }
 .input-row { display: flex; gap: 10px; margin-top: 20px; }
-.spell-input { flex: 1; min-width: 0; border: 2px solid var(--border); border-radius: 14px; padding: 13px 16px; font-size: 19px; font-weight: 800; text-align: center; outline: none; }
-.spell-input:focus { border-color: var(--purple); box-shadow: 0 0 0 4px rgba(165,94,234,.1); }
-.spell-input.ok { border-color: var(--green); }
-.spell-input.shake { border-color: var(--red); animation: shake .35s ease; }
+:deep(.spell-input) { flex: 1; min-width: 0; border: 2px solid var(--border); border-radius: 14px; padding: 13px 16px; font-size: 19px; font-weight: 800; text-align: center; outline: none; }
+:deep(.spell-input:focus) { border-color: var(--purple); box-shadow: 0 0 0 4px rgba(165,94,234,.1); }
+:deep(.word-input-wrap.ok .spell-input) { border-color: var(--green); }
+:deep(.word-input-wrap.shake .spell-input) { border-color: var(--red); animation: shake .35s ease; }
 .spell-feedback { display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 18px; padding: 12px; border-radius: 12px; font-size: 13px; flex-wrap: wrap; }
 .spell-feedback.ok { background: var(--green-soft); color: #16845f; }
 .spell-feedback.no { background: var(--red-soft); color: #d63c4d; }
