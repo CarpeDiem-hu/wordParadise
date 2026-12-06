@@ -7,6 +7,7 @@ import { useProgressStore } from '../../stores/progress'
 import { useSettingsStore } from '../../stores/settings'
 import { GRADE_LABELS, ALL_GRADES } from '../../data/textbook'
 import { speak } from '../../utils/speech'
+import { feedbackFx } from '../../utils/sound'
 import { load, save } from '../../utils/storage'
 
 const wordStore = useWordStore()
@@ -70,6 +71,7 @@ function choose(option) {
   chosen.value = option.id
   answered.value = correct
   answers.value[index.value] = correct
+  feedbackFx(correct)
   if (correct) {
     combo.value++
     score.value += 100 + (combo.value - 1) * 20

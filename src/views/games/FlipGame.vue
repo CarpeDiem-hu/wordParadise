@@ -7,6 +7,7 @@ import { useProgressStore } from '../../stores/progress'
 import { useSettingsStore } from '../../stores/settings'
 import { GRADE_LABELS, ALL_GRADES } from '../../data/textbook'
 import { speak } from '../../utils/speech'
+import { feedbackFx } from '../../utils/sound'
 import { load, save } from '../../utils/storage'
 
 const wordStore = useWordStore()
@@ -74,10 +75,12 @@ function pick(tile) {
         matched.value = [...matched.value, a.key, b.key]
         flipped.value = []
         speak(b.word, { rate: settings.rate })
+        feedbackFx(true)
         if (matched.value.length === tiles.value.length) finish()
       } else {
         combo.value = 0
         score.value = Math.max(0, score.value - 10)
+        feedbackFx(false)
         wrongPair.value = [...flipped.value]
         setTimeout(() => {
           flipped.value = []
